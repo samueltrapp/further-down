@@ -27,33 +27,33 @@ pickTargets`, multi-target enemy attacks repeatedly re-pick a 1-item array inste
 
 ## 🟡 Readability / decomposition
 
-7. [ ] Split `handleTurn` (turnHandler.ts, ~160 lines) into named phase functions
+7. [x] Split `handleTurn` (turnHandler.ts, ~160 lines) into named phase functions
        (pre-action, action-steps, post-action, round-end, battle-end) — currently one long
        function mixing orchestration and branching.
-8. [ ] Deduplicate `processBleedDamage` / `processBurnDamage` (bleed.ts/burn.ts) into one
+8. [x] Deduplicate `processBleedDamage` / `processBurnDamage` (bleed.ts/burn.ts) into one
        parametrized DoT processor (mitigation calc + scaling differ, structure is identical).
-9. [ ] Deduplicate `calcBladedMitigation` / `calcElementalMitigation` — both reimplement
+9. [x] Deduplicate `calcBladedMitigation` / `calcElementalMitigation` — both reimplement
        `getModifiedMitigation` (mitigation.ts) for a single fixed damage type instead of
        reusing it.
-10. [ ] Refactor `applyEffect`'s stack-type `if/else-if` chain (effect.ts) into a strategy
+10. [x] Refactor `applyEffect`'s stack-type `if/else-if` chain (effect.ts) into a strategy
         map, mirroring the cleaner pattern already used in `sideEffects.ts`.
-11. [ ] Break up `submitPrepare` (preparation.ts, ~150 lines) into validate/apply/transition
+11. [x] Break up `submitPrepare` (preparation.ts, ~150 lines) into validate/apply/transition
         sub-functions.
-12. [ ] Generalize `takeReward`'s 5-branch copy-pasted logic (filter queue → push →
+12. [x] Generalize `takeReward`'s 5-branch copy-pasted logic (filter queue → push →
         randomize) into one generic handler keyed by `rewardType`.
-13. [ ] Make `TurnLog.steps` non-optional (`string[]` not `string[] | undefined`) — every
+13. [x] Make `TurnLog.steps` non-optional (`string[]` not `string[] | undefined`) — every
         construction site initializes it, so the `messages.steps?.push(...)` optional
         chaining throughout damage/heal/DoT code is unnecessary noise.
 
 ## 📁 Directory structure
 
-14. [ ] `server/battle` mixes pure calc (damage/mitigation/heal/weaponScaling),
+14. [x] `server/battle` mixes pure calc (damage/mitigation/heal/weaponScaling),
         status-effect subsystems (effect/bleed/burn/sideEffects), orchestration
         (core/turnHandler/turnValidator), AI (enemyBehavior), and setup (generator) — split
         into subfolders (`resolution/`, `status/`, `orchestration/`, `ai/`, `setup/`).
-15. [ ] `server/meta` (gameManagement.ts) and `server/menus` (lobby.ts) both hold
+15. [x] `server/meta` (gameManagement.ts) and `server/menus` (lobby.ts) both hold
         lobby-join logic split across two oddly-named folders — consolidate.
-16. [ ] `initialData.ts` (~300 lines, mostly static data + a 250-line hardcoded
+16. [x] `initialData.ts` (~300 lines, mostly static data + a 250-line hardcoded
         `prefabSinglePlayer`) belongs in a `data`/`fixtures` folder, not `utils`.
 
 ## 🧪 Testing

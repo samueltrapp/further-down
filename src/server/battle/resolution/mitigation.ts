@@ -1,9 +1,9 @@
-import { DamageType, HitStep } from "../../types/equipables/maneuvers.ts";
-import { ActionCtx } from "../../types/events/actionCtx.ts";
-import { StatsType } from "../../types/individual/stats.ts";
-import { ArmorType } from "../../types/equipables/armors.ts";
-import { armorMap } from "../../shared/definitions/armors/sets.ts";
-import { trunc } from "../utils/battle.ts";
+import { DamageType, HitStep } from "../../../types/equipables/maneuvers.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
+import { StatsType } from "../../../types/individual/stats.ts";
+import { ArmorType } from "../../../types/equipables/armors.ts";
+import { armorMap } from "../../../shared/definitions/armors/sets.ts";
+import { trunc } from "../../utils/battle.ts";
 
 export const calcEvasion = (step: HitStep, ctx: ActionCtx) => {
   const { characters, instance } = { ...ctx };
@@ -25,7 +25,7 @@ export const calcEvasion = (step: HitStep, ctx: ActionCtx) => {
   return ctx;
 };
 
-function getModifiedMitigation(
+export function getModifiedMitigation(
   armor: ArmorType,
   damageType: DamageType,
   stats: StatsType,

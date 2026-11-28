@@ -4,7 +4,7 @@ import {
   calcMitigation,
   handleMitigation,
 } from "../mitigation.ts";
-import { makePlayer, makeCtx } from "../../../shared/_tests/testUtils.ts";
+import { makePlayer, makeCtx } from "../../../../shared/_tests/testUtils.ts";
 
 describe("calcEvasion", () => {
   it("does nothing when the instance map is empty", () => {

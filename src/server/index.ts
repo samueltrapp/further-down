@@ -15,14 +15,14 @@ import {
   joinGame,
   sendGame,
   startVote,
-} from "./meta/gameManagement.ts";
+} from "./lobby/gameManagement.ts";
 import {
   SetNameType,
   SubmitPrepareType,
   TakeRewardType,
   TakeStatsType,
 } from "../types/events/skill.ts";
-import { handleTurn } from "./battle/turnHandler.ts";
+import { handleTurn } from "./battle/orchestration/turnHandler.ts";
 import dotenv from "dotenv";
 import { submitPrepare } from "./events/preparation.ts";
 

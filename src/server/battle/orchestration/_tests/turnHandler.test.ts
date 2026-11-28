@@ -1,18 +1,21 @@
 import { describe, expect, it, vi } from "vitest";
 import { handleTurn } from "../turnHandler.ts";
-import { PlayerType } from "../../../types/individual/characters.ts";
-import { EnemyTurnType, PlayerTurnType } from "../../../types/events/turn.ts";
-import { randNum } from "../../../shared/utils.ts";
+import { PlayerType } from "../../../../types/individual/characters.ts";
+import {
+  EnemyTurnType,
+  PlayerTurnType,
+} from "../../../../types/events/turn.ts";
+import { randNum } from "../../../../shared/utils.ts";
 import {
   makeEnemy,
   makePlayer,
   makeGame,
   makeConnection,
-} from "../../../shared/_tests/testUtils.ts";
+} from "../../../../shared/_tests/testUtils.ts";
 
-vi.mock("../../../shared/utils.ts", async (importOriginal) => {
+vi.mock("../../../../shared/utils.ts", async (importOriginal) => {
   const actual =
-    await importOriginal<typeof import("../../../shared/utils.ts")>();
+    await importOriginal<typeof import("../../../../shared/utils.ts")>();
   return {
     ...actual,
     randNum: vi.fn(actual.randNum),

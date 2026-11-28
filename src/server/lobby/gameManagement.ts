@@ -1,7 +1,7 @@
 import { randomId } from "../utils/character.ts";
-import { initializeCharacters, initializeLobby } from "../utils/initialData.ts";
+import { initializeCharacters, initializeLobby } from "../data/initialData.ts";
 import { ConnectionType, JoinDataType, VoteType } from "../../types/server.ts";
-import { existingLobby } from "../menus/lobby.ts";
+import { existingLobby } from "./lobby.ts";
 import { GameType, LobbyStatus } from "../../types/game.ts";
 import { finishSkilling } from "../events/rewards.ts";
 

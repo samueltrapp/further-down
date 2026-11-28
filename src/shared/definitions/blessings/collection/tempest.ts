@@ -12,7 +12,7 @@ const tempestFn: TriggerFn = (ctx, sourceId, targetId) => {
     SCALING_FACTOR * source.stats.mastery.elemental * ctx.round,
   );
 
-  ctx.messages.steps?.push(
+  ctx.messages.steps.push(
     `TEMPEST // ${damage} from ${source.name} to ${target.name}`,
   );
   target.stats.core.life = limitToZero(target.stats.core.life - damage);

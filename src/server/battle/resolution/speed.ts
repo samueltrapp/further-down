@@ -1,4 +1,4 @@
-import { ActionCtx } from "../../types/events/actionCtx.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
 
 export const expendSpeed = (ctx: ActionCtx): ActionCtx => {
   const { characters, sourceId } = ctx;

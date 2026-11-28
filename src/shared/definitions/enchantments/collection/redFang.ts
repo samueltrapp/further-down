@@ -38,7 +38,7 @@ const onTrigger = (ctx: ActionCtx, sourceId: string) => {
   source.stats.core.life = limitToBounds(newLife, source.stats.core.maxLife);
 
   // Log the healing
-  ctx.messages.steps?.push(`RED FANG: ${totalHeal} Life.`);
+  ctx.messages.steps.push(`RED FANG: ${totalHeal} Life.`);
 
   return ctx;
 };

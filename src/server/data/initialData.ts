@@ -1,5 +1,5 @@
 import { GameType, LobbyStatus } from "../../types/game.ts";
-import { randomId, randomizeCollection } from "./character.ts";
+import { randomId, randomizeCollection } from "../utils/character.ts";
 import { PlayerType } from "../../types/individual/characters.ts";
 import { playerArmorCollection } from "../../shared/definitions/armors/sets.ts";
 import { enchantmentCollection } from "../../shared/definitions/enchantments/sets.ts";

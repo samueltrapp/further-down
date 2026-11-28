@@ -7,7 +7,7 @@ import {
   handleAttack,
   handleDamage,
 } from "../damage.ts";
-import { makePlayer, makeCtx } from "../../../shared/_tests/testUtils.ts";
+import { makePlayer, makeCtx } from "../../../../shared/_tests/testUtils.ts";
 
 describe("calcDamage", () => {
   it("returns 0 when the source character does not exist", () => {

@@ -1,4 +1,4 @@
-import { sendGame } from "../meta/gameManagement.ts";
+import { sendGame } from "../lobby/gameManagement.ts";
 import { ConnectionType, VoteType } from "../../types/server.ts";
 import {
   SetNameType,
@@ -7,15 +7,38 @@ import {
 } from "../../types/events/skill.ts";
 import { GameType, LobbyStatus } from "../../types/game.ts";
 import { randomizeCollection } from "../utils/character.ts";
-import { pickEnemies, setBlankBattle } from "../battle/generator.ts";
+import { pickEnemies, setBlankBattle } from "../battle/setup/generator.ts";
 import { WeaponName } from "../../types/equipables/weapons.ts";
 import { ArmorName } from "../../types/equipables/armors.ts";
 import { EnchantmentName } from "../../types/equipables/enchantments.ts";
 import { ManeuverName } from "../../types/equipables/maneuvers.ts";
-import { PlayerType } from "../../types/individual/characters.ts";
+import { PlayerType, RewardTypes } from "../../types/individual/characters.ts";
 import { BlessingName } from "../../types/equipables/blessings.ts";
-import { checkNextTurn } from "../battle/core.ts";
+import { checkNextTurn } from "../battle/orchestration/core.ts";
 import { validateStatAllocation } from "../utils/stats.ts";
+import { SingleRewardType } from "../../types/equipables/aggregates.ts";
+
+/* How a chosen reward is added to the character's loadout, keyed by
+   `rewardType`. Each branch only differs in which loadout array is pushed to
+   and how the reward name is shaped (enchantments need a socket binding). */
+const addRewardToLoadout: Record<
+  RewardTypes,
+  (character: PlayerType, rewardName: string) => void
+> = {
+  armors: (character, rewardName) =>
+    character.loadout.armors.push(rewardName as ArmorName),
+  blessings: (character, rewardName) =>
+    character.loadout.blessings.push(rewardName as BlessingName),
+  enchantments: (character, rewardName) =>
+    character.loadout.enchantments.push({
+      name: rewardName as EnchantmentName,
+      socket: null,
+    }),
+  maneuvers: (character, rewardName) =>
+    character.loadout.maneuvers.push(rewardName as ManeuverName),
+  weapons: (character, rewardName) =>
+    character.loadout.weapons.push(rewardName as WeaponName),
+};
 
 export function submitName(
   connection: ConnectionType,
@@ -44,60 +67,35 @@ export function takeReward(
   { rewardType, rewardName, gameId, characterId }: TakeRewardType,
 ) {
   const game = connection.meta.games.get(gameId);
-  if (game && game.characters) {
-    const character = { ...game.characters[characterId] };
+  if (!game || !game.characters) return;
 
-    if (character && character.team === "player") {
-      if (
-        character.pending[rewardType] <= 0 ||
-        !character.private.queue[rewardType].includes(rewardName as never)
-      ) {
-        connection.socket.emit("error", { message: "Invalid reward" });
-        return;
-      }
+  const character = { ...game.characters[characterId] } as PlayerType;
+  if (!character || character.team !== "player") return;
 
-      const reducedQueue = character.private.queue[rewardType].filter(
-        (queueItem) => queueItem !== rewardName,
-      );
-
-      /* Add chosen reward to character */
-      if (rewardType === "armors") {
-        character.loadout.armors.push(rewardName as ArmorName);
-        character.private.queue.armors = randomizeCollection(
-          reducedQueue as ArmorName[],
-        ) as ArmorName[];
-      } else if (rewardType === "blessings") {
-        character.loadout.blessings.push(rewardName as BlessingName);
-        character.private.queue.blessings = randomizeCollection(
-          reducedQueue as BlessingName[],
-        ) as BlessingName[];
-      } else if (rewardType === "enchantments") {
-        character.loadout.enchantments.push({
-          name: rewardName as EnchantmentName,
-          socket: null,
-        });
-        character.private.queue.enchantments = randomizeCollection(
-          reducedQueue as EnchantmentName[],
-        ) as EnchantmentName[];
-      } else if (rewardType === "maneuvers") {
-        character.loadout.maneuvers.push(rewardName as ManeuverName);
-        character.private.queue.maneuvers = randomizeCollection(
-          reducedQueue as ManeuverName[],
-        ) as ManeuverName[];
-      } else if (rewardType === "weapons") {
-        character.loadout.weapons.push(rewardName as WeaponName);
-        character.private.queue.weapons = randomizeCollection(
-          reducedQueue as WeaponName[],
-        ) as WeaponName[];
-      }
-      character.pending[rewardType]--;
-
-      /* Update game */
-      game.characters[characterId] = character;
-      connection.meta.games.set(gameId, game);
-      sendGame(connection, gameId);
-    }
+  if (
+    character.pending[rewardType] <= 0 ||
+    !character.private.queue[rewardType].includes(rewardName as never)
+  ) {
+    connection.socket.emit("error", { message: "Invalid reward" });
+    return;
   }
+
+  const reducedQueue = character.private.queue[rewardType].filter(
+    (queueItem) => queueItem !== rewardName,
+  );
+
+  /* Add the chosen reward to the character's loadout, then re-shuffle the
+     remaining queue for this reward type. */
+  addRewardToLoadout[rewardType](character, rewardName);
+  character.private.queue[rewardType] = randomizeCollection(
+    reducedQueue as SingleRewardType,
+  ) as never;
+  character.pending[rewardType]--;
+
+  /* Update game */
+  game.characters[characterId] = character;
+  connection.meta.games.set(gameId, game);
+  sendGame(connection, gameId);
 }
 
 export function takeStats(

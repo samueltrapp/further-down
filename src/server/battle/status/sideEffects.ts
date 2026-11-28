@@ -1,15 +1,15 @@
-import { ActionCtx } from "../../types/events/actionCtx.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
 import {
   Activation,
   EnchantmentType,
   Selection,
-} from "../../types/equipables/enchantments.ts";
-import { blessingMap } from "../../shared/definitions/blessings/sets.ts";
-import { enchantmentMap } from "../../shared/definitions/enchantments/sets.ts";
-import { StepType } from "../../types/equipables/maneuvers.ts";
-import { BlessingType } from "../../types/equipables/blessings.ts";
+} from "../../../types/equipables/enchantments.ts";
+import { blessingMap } from "../../../shared/definitions/blessings/sets.ts";
+import { enchantmentMap } from "../../../shared/definitions/enchantments/sets.ts";
+import { StepType } from "../../../types/equipables/maneuvers.ts";
+import { BlessingType } from "../../../types/equipables/blessings.ts";
 import { applyEffect } from "./effect.ts";
-import { EffectName } from "../../types/equipables/effects.ts";
+import { EffectName } from "../../../types/equipables/effects.ts";
 
 const getRelevantIds = (ctx: ActionCtx, trigger: Activation) => {
   const allIds = Object.keys(ctx.characters);

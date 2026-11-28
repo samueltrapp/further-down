@@ -1,16 +1,16 @@
-import { ActionCtx } from "../../types/events/actionCtx.ts";
-import { PlayerType } from "../../types/individual/characters.ts";
-import { WeaponName } from "../../types/equipables/weapons.ts";
-import { ConnectionType } from "../../types/server.ts";
-import { decideEnemyTurn } from "./enemyBehavior.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
+import { PlayerType } from "../../../types/individual/characters.ts";
+import { WeaponName } from "../../../types/equipables/weapons.ts";
+import { ConnectionType } from "../../../types/server.ts";
+import { decideEnemyTurn } from "../ai/enemyBehavior.ts";
 import {
   BattleType,
   CharactersType,
   GameType,
   TurnLog,
   Victor,
-} from "../../types/game.ts";
-import { resolveRoundCount, resolveTurnOrder } from "../utils/turnOrder.ts";
+} from "../../../types/game.ts";
+import { resolveRoundCount, resolveTurnOrder } from "../../utils/turnOrder.ts";
 
 /* Mark characters with 0 Life as dead */
 export const applyDeath = (ctx: ActionCtx) => {
@@ -19,7 +19,7 @@ export const applyDeath = (ctx: ActionCtx) => {
   for (const character of Object.values(characters)) {
     if (!character.isDead && character.stats.core.life <= 0) {
       character.isDead = true;
-      ctx.messages.steps?.push(`${character.name} fell in battle!`);
+      ctx.messages.steps.push(`${character.name} fell in battle!`);
     }
   }
   return ctx;
@@ -125,11 +125,14 @@ export const finishTurn = (
   const separatedMessages = game.battle.messages;
   separatedMessages.push(messages);
   if (victor === Victor.PLAYER) {
-    separatedMessages.push({ headline: "VICTORY" });
+    separatedMessages.push({ headline: "VICTORY", steps: [] });
   } else if (victor === Victor.ENEMY) {
-    separatedMessages.push({ headline: "DEFEAT" });
+    separatedMessages.push({ headline: "DEFEAT", steps: [] });
   } else if (isRoundEnd) {
-    separatedMessages.push({ headline: `END OF ROUND ${game.battle.round}` });
+    separatedMessages.push({
+      headline: `END OF ROUND ${game.battle.round}`,
+      steps: [],
+    });
   }
 
   /* Create new game state */

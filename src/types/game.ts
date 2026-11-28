@@ -31,7 +31,7 @@ export enum Victor {
 
 export type TurnLog = {
   headline: string;
-  steps?: string[];
+  steps: string[];
 };
 
 export type BattleType = {

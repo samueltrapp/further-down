@@ -1,7 +1,7 @@
-import { HealStep } from "../../types/equipables/maneuvers.ts";
-import { ActionCtx } from "../../types/events/actionCtx.ts";
-import { limitToBounds, trunc } from "../utils/battle.ts";
-import { weaponMap } from "../../shared/definitions/weapons/sets.ts";
+import { HealStep } from "../../../types/equipables/maneuvers.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
+import { limitToBounds, trunc } from "../../utils/battle.ts";
+import { weaponMap } from "../../../shared/definitions/weapons/sets.ts";
 import { getBaseWeaponValue, getModifiedWeaponValue } from "./weaponScaling.ts";
 
 /**
@@ -65,7 +65,7 @@ export const applyHeal = (ctx: ActionCtx) => {
       const healedLife = limitToBounds(life + instanceDtl.heal, maxLife);
       const appliedHeal = healedLife - life;
       character.stats.core.life = healedLife;
-      messages.steps?.push(
+      messages.steps.push(
         `Healed ${characters[targetId].name} for ${appliedHeal}.`,
       );
     }

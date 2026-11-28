@@ -7,7 +7,7 @@ const onTrigger = (ctx: ActionCtx, selection: string): ActionCtx => {
   const defenderInstance = instance.get(selection);
   if (defenderInstance?.evaded) {
     const defender = characters[selection];
-    ctx.messages.steps?.push(`${defender.name} // TALL SHADOW`);
+    ctx.messages.steps.push(`${defender.name} // TALL SHADOW`);
   }
 
   return ctx;

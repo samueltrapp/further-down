@@ -1,10 +1,10 @@
-import { GameType } from "../../types/game.ts";
-import { randEntry, randNum, validTargets } from "../../shared/utils.ts";
-import { handleTurn } from "./turnHandler.ts";
-import { ConnectionType } from "../../types/server.ts";
-import { EnemyTurnType } from "../../types/events/turn.ts";
-import { ManeuverName } from "../../types/equipables/maneuvers.ts";
-import { maneuverMap } from "../../shared/definitions/maneuvers/sets.ts";
+import { GameType } from "../../../types/game.ts";
+import { randEntry, randNum, validTargets } from "../../../shared/utils.ts";
+import { handleTurn } from "../orchestration/turnHandler.ts";
+import { ConnectionType } from "../../../types/server.ts";
+import { EnemyTurnType } from "../../../types/events/turn.ts";
+import { ManeuverName } from "../../../types/equipables/maneuvers.ts";
+import { maneuverMap } from "../../../shared/definitions/maneuvers/sets.ts";
 
 type DecisionType = {
   priority: number;

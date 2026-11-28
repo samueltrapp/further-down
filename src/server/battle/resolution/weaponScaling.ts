@@ -1,6 +1,6 @@
-import { DamageType } from "../../types/equipables/maneuvers.ts";
-import { WeaponType } from "../../types/equipables/weapons.ts";
-import { StatsType } from "../../types/individual/stats.ts";
+import { DamageType } from "../../../types/equipables/maneuvers.ts";
+import { WeaponType } from "../../../types/equipables/weapons.ts";
+import { StatsType } from "../../../types/individual/stats.ts";
 
 /**
  * Shared weapon-based value scaling, used by both damage and healing

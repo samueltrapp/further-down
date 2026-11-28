@@ -1,9 +1,9 @@
-import { DamageType, HitStep } from "../../types/equipables/maneuvers.ts";
-import { ActionCtx } from "../../types/events/actionCtx.ts";
-import { randNum } from "../../shared/utils.ts";
-import { limitToZero, trunc } from "../utils/battle.ts";
-import { weaponMap } from "../../shared/definitions/weapons/sets.ts";
-import { StatsType } from "../../types/individual/stats.ts";
+import { DamageType, HitStep } from "../../../types/equipables/maneuvers.ts";
+import { ActionCtx } from "../../../types/events/actionCtx.ts";
+import { randNum } from "../../../shared/utils.ts";
+import { limitToZero, trunc } from "../../utils/battle.ts";
+import { weaponMap } from "../../../shared/definitions/weapons/sets.ts";
+import { StatsType } from "../../../types/individual/stats.ts";
 import { getBaseWeaponValue, getModifiedWeaponValue } from "./weaponScaling.ts";
 
 function getModifiedAccuracy(damageType: DamageType, stats: StatsType) {
@@ -94,7 +94,7 @@ export const applyDamage = (ctx: ActionCtx) => {
 
   instance.forEach((instanceDtl, targetId) => {
     if (instanceDtl.evaded) {
-      messages.steps?.push(`Missed ${characters[targetId].name}.`);
+      messages.steps.push(`Missed ${characters[targetId].name}.`);
     } else {
       const character = characters[targetId];
       const reducedDamage = limitToZero(
@@ -105,7 +105,7 @@ export const applyDamage = (ctx: ActionCtx) => {
           character.stats.core.life - reducedDamage,
         );
       }
-      messages.steps?.push(
+      messages.steps.push(
         `Hit ${characters[targetId].name} for ${reducedDamage} damage (${instanceDtl.damage} - ${instanceDtl.mitigation}).`,
       );
     }

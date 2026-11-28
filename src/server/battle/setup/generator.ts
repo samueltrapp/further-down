@@ -3,11 +3,11 @@ import {
   BattleType,
   CharactersType,
   Victor,
-} from "../../types/game.ts";
-import { randomId } from "../utils/character.ts";
-import { resolveTurnOrder } from "../utils/turnOrder.ts";
-import shroomlet from "../../shared/enemies/shroomlet.ts";
-import { EnemyType } from "../../types/individual/characters.ts";
+} from "../../../types/game.ts";
+import { randomId } from "../../utils/character.ts";
+import { resolveTurnOrder } from "../../utils/turnOrder.ts";
+import shroomlet from "../../../shared/enemies/shroomlet.ts";
+import { EnemyType } from "../../../types/individual/characters.ts";
 
 export const setBlankBattle = (characters: CharactersType): BattleType => ({
   grade: BattleGrade.MODERATE,
