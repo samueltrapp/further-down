@@ -50,10 +50,20 @@ export const checkNextTurn = (
       const character = game.characters?.[turn];
       const isEnemyTurn = character?.team === "enemy";
       if (isEnemyTurn && character) {
-        setTimeout(
-          () => decideEnemyTurn(connection, gameId, game, character.id),
-          loadDelay,
-        );
+        const sourceId = character.id;
+        setTimeout(() => {
+          const currentGame = connection.meta.games.get(gameId);
+          const currentCharacter = currentGame?.characters?.[sourceId];
+          const isStillEnemyTurn =
+            currentGame?.battle?.victor === Victor.NONE &&
+            currentGame.battle.turnOrder[0] === sourceId &&
+            currentCharacter?.team === "enemy" &&
+            !currentCharacter.isDead;
+
+          if (currentGame && isStillEnemyTurn) {
+            decideEnemyTurn(connection, gameId, currentGame, sourceId);
+          }
+        }, loadDelay);
       }
     }
   }
