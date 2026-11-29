@@ -1,11 +1,15 @@
 import { sendGame } from "../lobby/gameManagement.ts";
-import { ConnectionType, VoteType } from "../../types/server.ts";
+import {
+  ConnectionType,
+  ServerGameType,
+  VoteType,
+} from "../../types/server.ts";
 import {
   SetNameType,
   TakeRewardType,
   TakeStatsType,
 } from "../../types/events/skill.ts";
-import { GameType, LobbyStatus } from "../../types/game.ts";
+import { LobbyStatus } from "../../types/game.ts";
 import { randomizeCollection } from "../utils/character.ts";
 import { pickEnemies, setBlankBattle } from "../battle/setup/generator.ts";
 import { WeaponName } from "../../types/equipables/weapons.ts";
@@ -170,7 +174,7 @@ export function finishSkilling(
         char.team !== "player" || (char as PlayerType).pending.prepare === 0,
     );
 
-    const newGameState: GameType = {
+    const newGameState: ServerGameType = {
       ...game,
       battle,
       characters,

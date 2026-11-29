@@ -1,4 +1,5 @@
-import { GameType, LobbyStatus } from "../../types/game.ts";
+import { LobbyStatus } from "../../types/game.ts";
+import { ServerGameType } from "../../types/server.ts";
 import { randomId, randomizeCollection } from "../utils/character.ts";
 import { PlayerType } from "../../types/individual/characters.ts";
 import { playerArmorCollection } from "../../shared/definitions/armors/sets.ts";
@@ -44,7 +45,11 @@ const baseStats: StatsType = {
   },
 };
 
-export function initializeLobby(gameId: string, userId: string): GameType {
+export function initializeLobby(
+  gameId: string,
+  userId: string,
+): ServerGameType {
+  const now = Date.now();
   return {
     battle: null,
     characters: null,
@@ -56,10 +61,15 @@ export function initializeLobby(gameId: string, userId: string): GameType {
       status: LobbyStatus.WAITING,
       errorMessage: "",
     },
+    session: {
+      createdAt: now,
+      startedAt: null,
+      lastTurnAt: now,
+    },
   };
 }
 
-export function initializeCharacters(game: GameType) {
+export function initializeCharacters(game: ServerGameType) {
   const users = game.lobby.users;
   const userCount = users.length;
   const userMapping = () => {

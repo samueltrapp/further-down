@@ -1,16 +1,17 @@
 import { ActionCtx } from "../../../types/events/actionCtx.ts";
-import { PlayerType } from "../../../types/individual/characters.ts";
+import { PlayerType, TeamType } from "../../../types/individual/characters.ts";
 import { WeaponName } from "../../../types/equipables/weapons.ts";
-import { ConnectionType } from "../../../types/server.ts";
+import { ConnectionType, ServerGameType } from "../../../types/server.ts";
 import { decideEnemyTurn } from "../ai/enemyBehavior.ts";
 import {
   BattleType,
   CharactersType,
-  GameType,
   TurnLog,
   Victor,
 } from "../../../types/game.ts";
 import { resolveRoundCount, resolveTurnOrder } from "../../utils/turnOrder.ts";
+import { EnemyTurnType, PlayerTurnType } from "../../../types/events/turn.ts";
+import { handleTurn } from "./turnHandler.ts";
 
 /* Mark characters with 0 Life as dead */
 export const applyDeath = (ctx: ActionCtx) => {
@@ -67,6 +68,89 @@ export const checkNextTurn = (
       }
     }
   }
+
+  /* Independently of the above, arm the auto-pass safety net for whoever's
+     turn it now is (enemy or player). */
+  scheduleTurnTimeout(connection, gameId);
+};
+
+/* How long a character may hold up the battle before the server forces a
+   Pass on their behalf. Enemy AI should decide almost immediately, so its
+   timeout is only a safety net; players get a real window to act. */
+const PASS_TIMEOUT_MS: Record<TeamType, number> = {
+  enemy: 15_000,
+  player: 60_000,
+};
+
+/* Builds a system-forced "pass" turn for a character. Characters don't need
+   to own the Pass maneuver for the server to use it on their behalf - see
+   turnValidator.ts, which special-cases it - it's only ever picked here. */
+const buildForcedPassTurn = (
+  gameId: string,
+  character: CharactersType[string],
+): PlayerTurnType | EnemyTurnType | undefined => {
+  if (character.team === "enemy") {
+    return {
+      gameId,
+      sourceId: character.id,
+      maneuver: "pass",
+      targetIds: [],
+      team: "enemy",
+    };
+  }
+
+  const playerCharacter = character as PlayerType;
+  const weapon =
+    playerCharacter.equipped.weapon ?? playerCharacter.loadout.weapons[0];
+  if (!weapon) {
+    return undefined;
+  }
+
+  return {
+    gameId,
+    sourceId: character.id,
+    maneuver: "pass",
+    targetIds: [],
+    team: "player",
+    weapon,
+  };
+};
+
+/* Arms a timer that forces the current actor to Pass if their turn is still
+   outstanding once the timeout elapses. Captures `lastTurnAt` at schedule
+   time so the timer is a no-op if a real turn was already taken in the
+   meantime (including an earlier-firing timer for the same turn). */
+const scheduleTurnTimeout = (connection: ConnectionType, gameId: string) => {
+  const game = connection.meta.games.get(gameId);
+  const sourceId = game?.battle?.turnOrder[0];
+  const character = sourceId ? game?.characters?.[sourceId] : undefined;
+
+  if (!game || !game.battle || game.battle.victor !== Victor.NONE) {
+    return;
+  }
+  if (!sourceId || !character || character.isDead) {
+    return;
+  }
+
+  const scheduledLastTurnAt = game.session.lastTurnAt;
+
+  setTimeout(() => {
+    const currentGame = connection.meta.games.get(gameId);
+    const currentCharacter = currentGame?.characters?.[sourceId];
+    const isStillSameTurn =
+      currentGame?.battle?.victor === Victor.NONE &&
+      currentGame.battle.turnOrder[0] === sourceId &&
+      currentGame.session.lastTurnAt === scheduledLastTurnAt &&
+      currentCharacter &&
+      !currentCharacter.isDead;
+
+    if (currentGame && isStillSameTurn && currentCharacter) {
+      const forcedTurn = buildForcedPassTurn(gameId, currentCharacter);
+      if (forcedTurn) {
+        handleTurn(connection, forcedTurn, true);
+      }
+    }
+  }, PASS_TIMEOUT_MS[character.team]);
 };
 
 export const checkRoundEnd = (ctx: ActionCtx) => {
@@ -112,12 +196,12 @@ export const checkBattleEnd = (ctx: ActionCtx) => {
 
 /* Apply changes at end of turn */
 export const finishTurn = (
-  game: GameType,
+  game: ServerGameType,
   characters: CharactersType,
   isRoundEnd: boolean,
   messages: TurnLog,
   victor: Victor,
-): GameType => {
+): ServerGameType => {
   if (!game.characters || !game.battle) {
     return game;
   }
@@ -147,5 +231,9 @@ export const finishTurn = (
       victor,
     },
     characters,
+    session: {
+      ...game.session,
+      lastTurnAt: Date.now(),
+    },
   };
 };

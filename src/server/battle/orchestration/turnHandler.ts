@@ -242,11 +242,12 @@ const applyBattleEndPhase = (ctx: ActionCtx, victor: Victor): ActionCtx => {
 export function handleTurn(
   connection: ConnectionType,
   turn: PlayerTurnType | EnemyTurnType,
+  isSystemForced = false,
 ) {
   const game = connection.meta.games.get(turn.gameId);
 
   // Validate turn before processing
-  const validationError = validateTurn(connection, turn, game);
+  const validationError = validateTurn(connection, turn, game, isSystemForced);
   if (validationError) {
     connection.socket.emit("error", { message: validationError });
     return;

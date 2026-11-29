@@ -1,7 +1,6 @@
-import { GameType } from "../../../types/game.ts";
 import { randEntry, randNum, validTargets } from "../../../shared/utils.ts";
 import { handleTurn } from "../orchestration/turnHandler.ts";
-import { ConnectionType } from "../../../types/server.ts";
+import { ConnectionType, ServerGameType } from "../../../types/server.ts";
 import { EnemyTurnType } from "../../../types/events/turn.ts";
 import { ManeuverName } from "../../../types/equipables/maneuvers.ts";
 import { maneuverMap } from "../../../shared/definitions/maneuvers/sets.ts";
@@ -11,12 +10,12 @@ type DecisionType = {
   maneuver: ManeuverName;
 };
 
-// candidate: TacticName, game: GameType
+// candidate: TacticName, game: ServerGameType
 const assessTactic = () => {
   return randNum(30);
 };
 
-const pickTargets = (candidate: ManeuverName, game: GameType) => {
+const pickTargets = (candidate: ManeuverName, game: ServerGameType) => {
   const selectedTargets: string[] = [];
   const maneuver = maneuverMap.get(candidate);
   if (maneuver && game.characters) {
@@ -47,7 +46,7 @@ const pickTargets = (candidate: ManeuverName, game: GameType) => {
 export const decideEnemyTurn = (
   connection: ConnectionType,
   gameId: string,
-  game: GameType,
+  game: ServerGameType,
   sourceId: string,
 ) => {
   const character = game.characters?.[sourceId];

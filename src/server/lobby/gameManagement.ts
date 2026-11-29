@@ -1,8 +1,13 @@
 import { randomId } from "../utils/character.ts";
 import { initializeCharacters, initializeLobby } from "../data/initialData.ts";
-import { ConnectionType, JoinDataType, VoteType } from "../../types/server.ts";
+import {
+  ConnectionType,
+  JoinDataType,
+  ServerGameType,
+  VoteType,
+} from "../../types/server.ts";
 import { existingLobby } from "./lobby.ts";
-import { GameType, LobbyStatus } from "../../types/game.ts";
+import { LobbyStatus } from "../../types/game.ts";
 import { finishSkilling } from "../events/rewards.ts";
 
 export function createGame(connection: ConnectionType, userId: string) {
@@ -32,7 +37,9 @@ export function joinGame(
 export function sendGame({ meta, io }: ConnectionType, gameId: string) {
   const selectedGame = meta.games.get(gameId);
   if (selectedGame?.lobby?.gameId) {
-    io.to(selectedGame?.lobby?.gameId).emit("update", { game: selectedGame });
+    // `session` holds server-only timing data and must never reach the client.
+    const { battle, characters, lobby } = selectedGame;
+    io.to(lobby.gameId).emit("update", { game: { battle, characters, lobby } });
   }
 }
 
@@ -53,7 +60,14 @@ export function startVote(
 
     // Short-cut character creation
     if (process.env.MOCK_SINGLE_PLAYER === "true") {
-      connection.meta.games.set(gameId, <GameType>{ ...game, characters });
+      connection.meta.games.set(gameId, <ServerGameType>{
+        ...game,
+        characters,
+        session: {
+          ...game.session,
+          startedAt: game.session.startedAt ?? Date.now(),
+        },
+      });
       finishSkilling(connection, { gameId, userId });
       return;
     }
@@ -64,6 +78,7 @@ export function startVote(
       game.lobby.status = LobbyStatus.REWARD;
       game.lobby.votes = [];
       game.characters = initializeCharacters(game);
+      game.session.startedAt = game.session.startedAt ?? Date.now();
     }
 
     connection.meta.games.set(gameId, game);

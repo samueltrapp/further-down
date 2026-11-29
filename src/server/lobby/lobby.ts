@@ -1,11 +1,12 @@
-import { GameType, LobbyStatus } from "../../types/game.ts";
+import { LobbyStatus } from "../../types/game.ts";
+import { ServerGameType } from "../../types/server.ts";
 import { Server } from "socket.io";
 
 export const existingLobby = (
   io: Server,
-  game: GameType | undefined,
+  game: ServerGameType | undefined,
   userId: string,
-): GameType | undefined => {
+): ServerGameType | undefined => {
   const playerAlreadyInGame = game?.lobby?.users.some(
     (player) => player === userId,
   );

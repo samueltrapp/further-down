@@ -25,6 +25,7 @@ import {
 import { handleTurn } from "./battle/orchestration/turnHandler.ts";
 import dotenv from "dotenv";
 import { submitPrepare } from "./events/preparation.ts";
+import { cleanupStaleSessions } from "./session/sessionCleanup.ts";
 
 const port = 8080;
 const app = express();
@@ -97,3 +98,7 @@ server.on("error", (e) => {
 server.listen(port, () => {
   console.log(`Ready at ${port}`);
 });
+
+/* Periodically evict abandoned/expired sessions - see sessionCleanup.ts. */
+const SESSION_CLEANUP_INTERVAL_MS = 60 * 1000;
+setInterval(() => cleanupStaleSessions(meta, io), SESSION_CLEANUP_INTERVAL_MS);

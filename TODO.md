@@ -20,8 +20,20 @@ pickTargets`, multi-target enemy attacks repeatedly re-pick a 1-item array inste
 4. [ ] **Generic error messages** in `turnValidator.ts` collapse 8 distinct checks into one
        `"Invalid turn"` string — hard to debug/support; add internal reason logging while
        keeping the public message generic. _(deferred)_
-5. [ ] **Unbounded `meta.games` Map** — no cleanup for abandoned lobbies/games;
-       long-running server will leak memory. _(deferred)_
+5. [x] **Unbounded `meta.games` Map** — no cleanup for abandoned lobbies/games;
+       long-running server will leak memory. Fixed via `session` timestamps
+       (`createdAt`/`startedAt`/`lastTurnAt`, server-only, stripped before
+       `sendGame` emits) and a periodic `cleanupStaleSessions` sweep
+       (`server/session/sessionCleanup.ts`): unstarted lobbies idle >10 min
+       and started games >2 hours old are evicted. Also added a turn-timeout
+       safety net (`core.ts` `scheduleTurnTimeout`) that auto-submits the
+       (loadout-exempt) Pass maneuver after 15s (enemy) / 60s (player) of
+       inactivity on the current turn.
+   - [ ] _(deferred)_ Handle disconnected players (no reconnection/grace
+         handling yet - a dropped socket doesn't free up anything beyond
+         the existing timeouts).
+   - [ ] _(deferred)_ Flag/handle players who repeatedly auto-Pass or
+         manually Pass round after round (e.g. kick/replace with AI).
 6. [x] **Uncanceled `setTimeout` chains** (`checkNextTurn`, `decideEnemyTurn`) — if a game
        is ever removed, stray timers still fire against stale state.
 

@@ -13,6 +13,7 @@ export const validateTurn = (
   connection: ConnectionType,
   turn: PlayerTurnType | EnemyTurnType,
   game: ReturnType<typeof connection.meta.games.get>,
+  isSystemForced = false,
 ): string | undefined => {
   if (
     !game ||
@@ -49,7 +50,9 @@ export const validateTurn = (
     return "Invalid turn";
   }
 
-  // Validation 5: For player turns, verify player ownership and weapon
+  // Validation 5: For player turns, verify player ownership and weapon.
+  // Ownership is skipped for system-forced turns (turn timeout): the
+  // triggering connection isn't necessarily the timed-out player's own.
   if (turn.team === "player") {
     const playerSource = source as PlayerType;
 
@@ -57,7 +60,7 @@ export const validateTurn = (
     const userId = connection.socket.data.userId;
 
     // Verify player owns this character
-    if (playerSource.userId !== userId) {
+    if (!isSystemForced && playerSource.userId !== userId) {
       return "Invalid turn";
     }
 
@@ -67,8 +70,11 @@ export const validateTurn = (
     }
   }
 
-  // Validation 6: Verify maneuver is in character's loadout
-  if (!source.loadout.maneuvers.includes(maneuverName)) {
+  // Validation 6: Verify maneuver is in character's loadout. The server can
+  // force a "pass" on a character's behalf (turn timeout) without them
+  // owning it - see core.ts buildForcedPassTurn.
+  const ownsManeuver = source.loadout.maneuvers.includes(maneuverName);
+  if (maneuverName !== "pass" && !ownsManeuver) {
     return "Invalid turn";
   }
 
