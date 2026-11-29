@@ -1,6 +1,6 @@
 import { ManeuverType } from "../../../../types/equipables/maneuvers.ts";
 
-const pummel: ManeuverType = {
+export const pummel: ManeuverType = {
   name: "pummel",
   team: "player",
   description: "A single strong but unsteady blow.",
@@ -18,5 +18,3 @@ const pummel: ManeuverType = {
   ],
   tags: ["attack", "blunt", "single", "pure", "burden"],
 };
-
-export default pummel;

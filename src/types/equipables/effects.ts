@@ -1,14 +1,14 @@
 import { ActionCtx } from "../events/actionCtx.ts";
 import { StepType } from "./maneuvers.ts";
 
-const BurdenName = [
+export const BurdenName = [
   "anguish",
   "combustion",
   "eternal flame",
   "headbutt",
   "lacerate",
 ] as const;
-const FavorName = [
+export const FavorName = [
   "sharpen the blade",
   "tall shadow",
   "verve",
@@ -35,6 +35,7 @@ export type RemoveFnType = (
 ) => ActionCtx;
 
 export type EffectType = {
+  name: EffectName;
   type: "burden" | "favor";
   special?: "burn" | "bleed";
   stackType: "independent" | "refresh" | "escalate" | "none";

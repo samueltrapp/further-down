@@ -19,7 +19,7 @@ const tempestFn: TriggerFn = (ctx, sourceId, targetId) => {
   return ctx;
 };
 
-const tempest: BlessingType = {
+export const tempest: BlessingType = {
   name: "tempest",
   description: "Deal damage to all enemies at the end of every round.",
   trigger: "round-end",
@@ -27,5 +27,3 @@ const tempest: BlessingType = {
   priority: 0,
   onTrigger: tempestFn,
 };
-
-export default tempest;

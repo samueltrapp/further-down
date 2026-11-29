@@ -43,7 +43,7 @@ const onTrigger = (ctx: ActionCtx, sourceId: string) => {
   return ctx;
 };
 
-export const redFangEnch: EnchantmentType = {
+export const redFang: EnchantmentType = {
   name: "red fang",
   description: "Restore some life on a physical hit",
   socketType: "weapon",

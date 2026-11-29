@@ -1,12 +1,11 @@
 import { TeamType } from "../individual/characters.ts";
+import { defineTeamNames } from "./teamNames.ts";
 
-const PlayerWeaponName = ["cutlass", "hammer", "periapt", "scepter"] as const;
-type PlayerWeaponName = (typeof PlayerWeaponName)[number];
-
-const EnemyWeaponName = ["fungal appendage"] as const;
-type EnemyWeaponName = (typeof EnemyWeaponName)[number];
-
-export type WeaponName = PlayerWeaponName | EnemyWeaponName;
+export const WeaponNames = defineTeamNames(
+  ["cutlass", "hammer", "periapt", "scepter"],
+  ["fungal appendage"],
+);
+export type WeaponName = (typeof WeaponNames.all)[number];
 
 type OffensiveAffinitiesType = {
   martial: number;

@@ -2,13 +2,13 @@ import {
   BlessingName,
   BlessingType,
 } from "../../../types/equipables/blessings.ts";
-import eternalFlame from "./collection/eternalFlame.ts";
-import tempest from "./collection/tempest.ts";
+import { createCollectionMap } from "../registry.ts";
+import { eternalFlame } from "./collection/eternalFlame.ts";
+import { tempest } from "./collection/tempest.ts";
 
-const blessings: [BlessingName, BlessingType][] = [
-  ["eternal flame", eternalFlame],
-  ["tempest", tempest],
-];
+const blessings: BlessingType[] = [eternalFlame, tempest];
 
-export const blessingMap = new Map<BlessingName, BlessingType>(blessings);
+export const blessingMap = createCollectionMap<BlessingName, BlessingType>(
+  blessings,
+);
 export const blessingCollection = Array.from(blessingMap.keys());

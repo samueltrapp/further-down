@@ -7,7 +7,8 @@ import {
 const applyFn: ApplyFnType = (ctx) => ({ ctx, value: 1 });
 const removeFn: RemoveFnType = (ctx) => ctx;
 
-const anguish: EffectType = {
+export const anguish: EffectType = {
+  name: "anguish",
   type: "burden",
   durationType: "battle",
   stackType: "independent",
@@ -15,5 +16,3 @@ const anguish: EffectType = {
   onApply: applyFn,
   onRemove: removeFn,
 };
-
-export default anguish;

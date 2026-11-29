@@ -2,17 +2,15 @@ import {
   EnchantmentName,
   EnchantmentType,
 } from "../../../types/equipables/enchantments.ts";
-import { redFangEnch } from "./collection/redFang.ts";
-import { sharpenTheBladeEnch } from "./collection/sharpenTheBlade.ts";
-import { tallShadowEnch } from "./collection/tallShadow.ts";
+import { createCollectionMap } from "../registry.ts";
+import { redFang } from "./collection/redFang.ts";
+import { sharpenTheBlade } from "./collection/sharpenTheBlade.ts";
+import { tallShadow } from "./collection/tallShadow.ts";
 
-const enchantments: [EnchantmentName, EnchantmentType][] = [
-  ["red fang", redFangEnch],
-  ["sharpen the blade", sharpenTheBladeEnch],
-  ["tall shadow", tallShadowEnch],
-];
+const enchantments: EnchantmentType[] = [redFang, sharpenTheBlade, tallShadow];
 
-export const enchantmentMap = new Map<EnchantmentName, EnchantmentType>(
-  enchantments,
-);
+export const enchantmentMap = createCollectionMap<
+  EnchantmentName,
+  EnchantmentType
+>(enchantments);
 export const enchantmentCollection = Array.from(enchantmentMap.keys());
