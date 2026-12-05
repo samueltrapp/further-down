@@ -21,7 +21,7 @@ const addAnguish = (ctx: ActionCtx) => {
   return ctx;
 };
 
-const ache: ManeuverType = {
+export const ache: ManeuverType = {
   name: "ache",
   team: "player",
   description: "Ache description",
@@ -45,5 +45,3 @@ const ache: ManeuverType = {
   ],
   tags: ["attack", "single", "pure", "psychic", "burden"],
 };
-
-export default ache;

@@ -12,14 +12,14 @@ const tempestFn: TriggerFn = (ctx, sourceId, targetId) => {
     SCALING_FACTOR * source.stats.mastery.elemental * ctx.round,
   );
 
-  ctx.messages.steps?.push(
+  ctx.messages.steps.push(
     `TEMPEST // ${damage} from ${source.name} to ${target.name}`,
   );
   target.stats.core.life = limitToZero(target.stats.core.life - damage);
   return ctx;
 };
 
-const tempest: BlessingType = {
+export const tempest: BlessingType = {
   name: "tempest",
   description: "Deal damage to all enemies at the end of every round.",
   trigger: "round-end",
@@ -27,5 +27,3 @@ const tempest: BlessingType = {
   priority: 0,
   onTrigger: tempestFn,
 };
-
-export default tempest;

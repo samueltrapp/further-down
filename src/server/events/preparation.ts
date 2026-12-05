@@ -3,7 +3,7 @@ import { SubmitPrepareType } from "../../types/events/skill.ts";
 import { PlayerType } from "../../types/individual/characters.ts";
 import { EnchantmentName } from "../../types/equipables/enchantments.ts";
 import { LobbyStatus } from "../../types/game.ts";
-import { sendGame } from "../meta/gameManagement.ts";
+import { sendGame } from "../lobby/gameManagement.ts";
 import { WeaponName } from "../../types/equipables/weapons.ts";
 import { ArmorName } from "../../types/equipables/armors.ts";
 import { BlessingName } from "../../types/equipables/blessings.ts";
@@ -12,7 +12,7 @@ import { weaponMap } from "../../shared/definitions/weapons/sets.ts";
 import { enchantmentMap } from "../../shared/definitions/enchantments/sets.ts";
 import { deriveArmorStats } from "../utils/stats.ts";
 import { resolveTurnOrder } from "../utils/turnOrder.ts";
-import { checkNextTurn } from "../battle/core.ts";
+import { checkNextTurn } from "../battle/orchestration/core.ts";
 
 /**
  * Validates socket map keys are valid weapon/armor names
@@ -105,46 +105,30 @@ function validateSocketCapacity(
   return true;
 }
 
-export function submitPrepare(
-  connection: ConnectionType,
-  {
-    gameId,
-    characterId,
-    weaponSockets,
-    armorSockets,
-    weapon,
-    armor,
-    blessings,
-  }: SubmitPrepareType,
-) {
-  const game = connection.meta.games.get(gameId);
-  if (!game?.characters) return;
-
-  const character = { ...game.characters[characterId] } as PlayerType;
-  const userId = connection.socket.data.userId;
-
-  // Validate preparation submission
+function validatePrepareSubmission(
+  game: NonNullable<ReturnType<ConnectionType["meta"]["games"]["get"]>>,
+  character: PlayerType,
+  userId: string | undefined,
+  weaponSockets: Record<string, EnchantmentName[]>,
+  armorSockets: Record<string, EnchantmentName[]>,
+): string | null {
   if (
     character?.team !== "player" ||
     game.lobby.status !== LobbyStatus.PREPARE ||
     character.pending.prepare <= 0 ||
     character.userId !== userId
   ) {
-    connection.socket.emit("error", { message: "Invalid preparation" });
-    return;
+    return "Invalid preparation";
   }
 
-  // Validate socket assignments before trusting enchantment names
   if (
     !validateSocketMapKeys(weaponSockets, armorSockets) ||
     !validateEnchantmentSocketTypes(weaponSockets, armorSockets) ||
     !validateSocketCapacity(weaponSockets, armorSockets)
   ) {
-    connection.socket.emit("error", { message: "Invalid socket assignments" });
-    return;
+    return "Invalid socket assignments";
   }
 
-  // Flatten enchantments from socket maps and validate they're in the character's loadout
   const allSocketedEnchantments = [
     ...Object.values(weaponSockets).flat(),
     ...Object.values(armorSockets).flat(),
@@ -156,17 +140,22 @@ export function submitPrepare(
       character.loadout.enchantments,
     )
   ) {
-    connection.socket.emit("error", {
-      message: "Enchantments not in loadout",
-    });
-    return;
+    return "Enchantments not in loadout";
   }
 
-  /* Guard against a client sending more than the allowed cap or blessings outside the loadout.
-     Consume matching entries from a copy to ensure each equipped copy is owned. */
-  const remainingBlessings = [...character.loadout.blessings];
+  return null;
+}
+
+/* Guard against a client sending more than the allowed cap or blessings outside the loadout.
+   Consume matching entries from a copy to ensure each equipped copy is owned. */
+function selectValidBlessings(
+  loadoutBlessings: BlessingName[],
+  requestedBlessings: BlessingName[],
+): BlessingName[] {
+  const remainingBlessings = [...loadoutBlessings];
   const validBlessings: BlessingName[] = [];
-  for (const name of blessings) {
+
+  for (const name of requestedBlessings) {
     const index = remainingBlessings.indexOf(name);
     if (index !== -1) {
       remainingBlessings.splice(index, 1);
@@ -175,7 +164,17 @@ export function submitPrepare(
     }
   }
 
-  /* Consume copies of the socket maps to correctly handle duplicate enchantment names. */
+  return validBlessings;
+}
+
+/* Assigns each loadout enchantment binding to whichever socket map (if any)
+   requested it, consuming copies of the socket maps to correctly handle
+   duplicate enchantment names. */
+function assignEnchantmentSockets(
+  loadoutEnchantments: PlayerType["loadout"]["enchantments"],
+  weaponSockets: Record<string, EnchantmentName[]>,
+  armorSockets: Record<string, EnchantmentName[]>,
+): PlayerType["loadout"]["enchantments"] {
   const remainingWeapon: Record<string, EnchantmentName[]> = Object.fromEntries(
     Object.entries(weaponSockets).map(([key, names]) => [
       key,
@@ -189,7 +188,7 @@ export function submitPrepare(
     ]),
   );
 
-  const updatedEnchantments = character.loadout.enchantments.map((binding) => {
+  return loadoutEnchantments.map((binding) => {
     for (const [weaponName, names] of Object.entries(remainingWeapon)) {
       const index = names.indexOf(binding.name);
       if (index !== -1) {
@@ -206,6 +205,33 @@ export function submitPrepare(
     }
     return { ...binding, socket: null };
   });
+}
+
+/* Applies a validated prepare submission to the character: equips the chosen
+   weapon/armor/blessings/enchantments, re-derives armor-based stats, and
+   clears their pending prepare point. */
+function applyPreparationToCharacter(
+  character: PlayerType,
+  {
+    weapon,
+    armor,
+    blessings,
+    weaponSockets,
+    armorSockets,
+  }: Pick<SubmitPrepareType, "weapon" | "armor" | "blessings"> & {
+    weaponSockets: Record<string, EnchantmentName[]>;
+    armorSockets: Record<string, EnchantmentName[]>;
+  },
+): PlayerType {
+  const validBlessings = selectValidBlessings(
+    character.loadout.blessings,
+    blessings,
+  );
+  const updatedEnchantments = assignEnchantmentSockets(
+    character.loadout.enchantments,
+    weaponSockets,
+    armorSockets,
+  );
 
   character.loadout.enchantments = updatedEnchantments;
   character.equipped = {
@@ -225,7 +251,18 @@ export function submitPrepare(
   );
   character.pending.prepare = 0;
 
-  game.characters[characterId] = character;
+  return character;
+}
+
+/* Transitions the lobby out of PREPARE once every player has locked in their
+   equipment, recalculating turn order first (equipping armor can change
+   speed) and kicking off the enemy's first turn if the battle just started. */
+function finalizePreparationTransition(
+  connection: ConnectionType,
+  gameId: string,
+  game: NonNullable<ReturnType<ConnectionType["meta"]["games"]["get"]>>,
+) {
+  if (!game.characters) return;
 
   /* Equipping armor can change a character's speed, so the turn order
      needs to be recalculated to reflect it, especially before the first
@@ -251,4 +288,45 @@ export function submitPrepare(
   if (finished && game.battle?.isFresh) {
     checkNextTurn(connection, gameId, 5000);
   }
+}
+
+export function submitPrepare(
+  connection: ConnectionType,
+  {
+    gameId,
+    characterId,
+    weaponSockets,
+    armorSockets,
+    weapon,
+    armor,
+    blessings,
+  }: SubmitPrepareType,
+) {
+  const game = connection.meta.games.get(gameId);
+  if (!game?.characters) return;
+
+  const character = { ...game.characters[characterId] } as PlayerType;
+  const userId = connection.socket.data.userId;
+
+  const validationError = validatePrepareSubmission(
+    game,
+    character,
+    userId,
+    weaponSockets,
+    armorSockets,
+  );
+  if (validationError) {
+    connection.socket.emit("error", { message: validationError });
+    return;
+  }
+
+  game.characters[characterId] = applyPreparationToCharacter(character, {
+    weapon,
+    armor,
+    blessings,
+    weaponSockets,
+    armorSockets,
+  });
+
+  finalizePreparationTransition(connection, gameId, game);
 }

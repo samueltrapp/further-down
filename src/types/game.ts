@@ -31,7 +31,7 @@ export enum Victor {
 
 export type TurnLog = {
   headline: string;
-  steps?: string[];
+  steps: string[];
 };
 
 export type BattleType = {
@@ -59,6 +59,14 @@ export type GameType = {
   battle: BattleType | null;
   characters: CharactersType | null;
   lobby: LobbyType;
+};
+
+/* Server-only session timing, used for idle/age-based session cleanup and
+   the turn-timeout fallback. Never sent to the client. */
+export type SessionType = {
+  createdAt: number;
+  startedAt: number | null;
+  lastTurnAt: number;
 };
 
 export type GameStateType = {

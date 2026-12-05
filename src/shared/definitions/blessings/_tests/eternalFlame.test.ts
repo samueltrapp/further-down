@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { handleSideEffects } from "../../../../server/battle/sideEffects.ts";
-import { removeEffects } from "../../../../server/battle/effect.ts";
-import { processBurnDamage } from "../../../../server/battle/burn.ts";
+import { handleSideEffects } from "../../../../server/battle/status/sideEffects.ts";
+import { removeEffects } from "../../../../server/battle/status/effect.ts";
+import { processBurnDamage } from "../../../../server/battle/status/burn.ts";
 import { makeCtx, makeEnemy, makePlayer } from "../../../_tests/testUtils.ts";
 
 describe("eternal flame blessing", () => {

@@ -38,12 +38,12 @@ const onTrigger = (ctx: ActionCtx, sourceId: string) => {
   source.stats.core.life = limitToBounds(newLife, source.stats.core.maxLife);
 
   // Log the healing
-  ctx.messages.steps?.push(`RED FANG: ${totalHeal} Life.`);
+  ctx.messages.steps.push(`RED FANG: ${totalHeal} Life.`);
 
   return ctx;
 };
 
-export const redFangEnch: EnchantmentType = {
+export const redFang: EnchantmentType = {
   name: "red fang",
   description: "Restore some life on a physical hit",
   socketType: "weapon",

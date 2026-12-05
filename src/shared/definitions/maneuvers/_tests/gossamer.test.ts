@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   applyEffect,
   removeEffects,
-} from "../../../../server/battle/effect.ts";
+} from "../../../../server/battle/status/effect.ts";
 import { makePlayer, makeCtx } from "../../../_tests/testUtils.ts";
 
 describe("gossamer effect", () => {

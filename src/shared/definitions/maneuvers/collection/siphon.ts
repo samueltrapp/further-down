@@ -35,7 +35,7 @@ const leechFromLastStep = (ctx: ActionCtx): ActionCtx => {
   return ctx;
 };
 
-const siphon: ManeuverType = {
+export const siphon: ManeuverType = {
   name: "siphon",
   team: "player",
   description: "Strike an enemy and steal some of their life",
@@ -60,5 +60,3 @@ const siphon: ManeuverType = {
   ],
   tags: ["attack", "heal", "leech", "single", "pure"],
 };
-
-export default siphon;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { handleSideEffects } from "../../../../server/battle/sideEffects.ts";
-import { removeEffects } from "../../../../server/battle/effect.ts";
+import { handleSideEffects } from "../../../../server/battle/status/sideEffects.ts";
+import { removeEffects } from "../../../../server/battle/status/effect.ts";
 import { makeCtx, makePlayer } from "../../../_tests/testUtils.ts";
 
 describe("sharpen the blade enchantment", () => {
