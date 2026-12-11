@@ -1,5 +1,6 @@
 import { ArmorType } from "../../types/equipables/armors.ts";
 import { StatsType } from "../../types/individual/stats.ts";
+import { StatCategory } from "../../types/events/skill.ts";
 import { trunc } from "./battle.ts";
 
 export const speedMultiplier = (finesse: number) => finesse * 0.12 + 0.6;
@@ -25,4 +26,67 @@ export function deriveArmorStats(
   stats.core.maxSpeed = maxSpeed;
 
   return stats;
+}
+
+/**
+ * Validates a client-submitted stat allocation: only the targeted category
+ * may change, every change within it must be a non-negative whole point, and
+ * the total points spent can't exceed what the character has pending for
+ * that category. Prevents a client from granting itself arbitrary stats.
+ */
+export function validateStatAllocation(
+  currentStats: StatsType,
+  proposedStats: unknown,
+  category: StatCategory,
+  pendingPoints: number,
+): boolean {
+  if (
+    pendingPoints <= 0 ||
+    !proposedStats ||
+    typeof proposedStats !== "object" ||
+    Array.isArray(proposedStats)
+  ) {
+    return false;
+  }
+
+  const categories = Object.keys(currentStats) as StatCategory[];
+  if (!categories.includes(category)) return false;
+  const proposed = proposedStats as Record<string, unknown>;
+
+  return categories.every((key) => {
+    const currentGroup = currentStats[key] as unknown as Record<string, number>;
+    const group = proposed[key];
+    if (!group || typeof group !== "object" || Array.isArray(group)) {
+      return false;
+    }
+    const proposedGroup = group as Record<string, unknown>;
+
+    if (key !== category) {
+      /* Stats outside the allocated category must be left untouched. */
+      return Object.keys(currentGroup).every(
+        (statKey) => currentGroup[statKey] === proposedGroup[statKey],
+      );
+    }
+
+    let pointsSpent = 0;
+    for (const statKey of Object.keys(currentGroup)) {
+      const value = proposedGroup[statKey];
+      if (typeof value !== "number") return false;
+      if (
+        key === "core" &&
+        statKey !== "vitality" &&
+        statKey !== "initiative" &&
+        value !== currentGroup[statKey]
+      ) {
+        return false;
+      }
+      const delta = value - currentGroup[statKey];
+      if (!Number.isInteger(delta) || delta < 0) {
+        return false;
+      }
+      pointsSpent += delta;
+    }
+
+    return pointsSpent <= pendingPoints;
+  });
 }

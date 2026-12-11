@@ -1,28 +1,26 @@
 import { PerspectiveType, TeamType } from "../individual/characters.ts";
 import { EffectName } from "./effects.ts";
 import { ActionCtx } from "../events/actionCtx.ts";
+import { defineTeamNames } from "./teamNames.ts";
 
 export type DamageType = "blunt" | "bladed" | "elemental" | "psychic";
 
-// All maneuvers
-const PlayerManeuvers = [
-  "ache",
-  "combustion",
-  "deluge",
-  "gossamer",
-  "headbutt",
-  "lacerate",
-  "pummel",
-  "quicksilver",
-  "siphon",
-  "soothe",
-] as const;
-type PlayerManeuvers = (typeof PlayerManeuvers)[number];
-
-const EnemyManeuvers = ["bonk", "pass"] as const;
-type EnemyManeuvers = (typeof EnemyManeuvers)[number];
-
-export type ManeuverName = PlayerManeuvers | EnemyManeuvers;
+export const ManeuverNames = defineTeamNames(
+  [
+    "ache",
+    "combustion",
+    "deluge",
+    "gossamer",
+    "headbutt",
+    "lacerate",
+    "pummel",
+    "quicksilver",
+    "siphon",
+    "soothe",
+  ],
+  ["bonk", "pass"],
+);
+export type ManeuverName = (typeof ManeuverNames.all)[number];
 export type TargetMethodType = "select" | "self" | "all" | "random" | "special";
 
 export type TagType =

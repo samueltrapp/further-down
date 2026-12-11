@@ -4,10 +4,9 @@ import { CharactersType } from "../types/game.ts";
 export const randNum = (max: number) => Math.floor(Math.random() * max);
 export const randEntry = (arr: unknown[]) => {
   const index = randNum(arr.length);
-  return {
-    pick: arr[index],
-    altered: [...arr].splice(index, 1),
-  };
+  const altered = [...arr];
+  const [pick] = altered.splice(index, 1);
+  return { pick, altered };
 };
 export const roll = (chance: number) => randNum(100) < chance;
 

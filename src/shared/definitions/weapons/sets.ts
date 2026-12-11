@@ -1,19 +1,18 @@
 import { WeaponName, WeaponType } from "../../../types/equipables/weapons.ts";
+import { createCollectionMap, filterByTeam } from "../registry.ts";
 import { cutlass } from "./collection/cutlass.ts";
 import { hammer } from "./collection/hammer.ts";
 import { periapt } from "./collection/periapt.ts";
 import { scepter } from "./collection/scepter.ts";
 import { fungalAppendage } from "./collection/fungalAppendage.ts";
 
-const weapons: [WeaponName, WeaponType][] = [
-  ["cutlass", cutlass],
-  ["fungal appendage", fungalAppendage],
-  ["hammer", hammer],
-  ["periapt", periapt],
-  ["scepter", scepter],
+const weapons: WeaponType[] = [
+  cutlass,
+  fungalAppendage,
+  hammer,
+  periapt,
+  scepter,
 ];
 
-export const weaponMap = new Map<WeaponName, WeaponType>(weapons);
-export const weaponCollection = Array.from(weaponMap.keys()).filter(
-  (weaponName) => weaponMap.get(weaponName)?.team === "player",
-);
+export const weaponMap = createCollectionMap<WeaponName, WeaponType>(weapons);
+export const weaponCollection = filterByTeam(weaponMap, "player");

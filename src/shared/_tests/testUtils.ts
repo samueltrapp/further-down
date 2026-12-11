@@ -7,13 +7,8 @@ import { ActionCtx } from "../../types/events/actionCtx.ts";
 import { EnemyType, PlayerType } from "../../types/individual/characters.ts";
 import { StatsType } from "../../types/individual/stats.ts";
 import { ManeuverType } from "../../types/equipables/maneuvers.ts";
-import {
-  BattleGrade,
-  GameType,
-  LobbyStatus,
-  Victor,
-} from "../../types/game.ts";
-import { ConnectionType } from "../../types/server.ts";
+import { BattleGrade, LobbyStatus, Victor } from "../../types/game.ts";
+import { ConnectionType, ServerGameType } from "../../types/server.ts";
 import { WeaponName } from "../../types/equipables/weapons.ts";
 import { ArmorName } from "../../types/equipables/armors.ts";
 import { BlessingName } from "../../types/equipables/blessings.ts";
@@ -258,7 +253,7 @@ export const makeCtx = (overrides: Partial<ActionCtx> = {}): ActionCtx => ({
  *
  * @param attacker - The attacking enemy character
  * @param target - The target player character
- * @returns A complete GameType object ready for battle
+ * @returns A complete ServerGameType object ready for battle
  *
  * @example
  * const game = makeGame(makeEnemy("enemy"), makePlayer("player"));
@@ -266,7 +261,7 @@ export const makeCtx = (overrides: Partial<ActionCtx> = {}): ActionCtx => ({
 export const makeGame = (
   attacker: EnemyType,
   target: PlayerType,
-): GameType => ({
+): ServerGameType => ({
   battle: {
     grade: BattleGrade.MINOR,
     isFresh: false,
@@ -285,6 +280,11 @@ export const makeGame = (
     votes: [],
     errorMessage: undefined,
   },
+  session: {
+    createdAt: Date.now(),
+    startedAt: Date.now(),
+    lastTurnAt: Date.now(),
+  },
 });
 
 /**
@@ -300,10 +300,10 @@ export const makeGame = (
  * handleTurn(connection, turn);
  */
 export const makeConnection = (
-  game: GameType,
+  game: ServerGameType,
   userId?: string,
 ): ConnectionType => {
-  const games = new Map<string, GameType>();
+  const games = new Map<string, ServerGameType>();
   games.set("game-1", game);
 
   const rooms = new Set<string>(["game-1"]);

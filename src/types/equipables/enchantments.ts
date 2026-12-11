@@ -9,10 +9,7 @@ export type TriggerFn = (
   step?: StepType,
 ) => ActionCtx;
 
-const PlayerEnchantments = [
-  "a thousand cuts",
-  "discipline",
-  "killer instinct",
+export const PlayerEnchantments = [
   "red fang",
   "sharpen the blade",
   "tall shadow",
