@@ -36,22 +36,30 @@ export function deriveArmorStats(
  */
 export function validateStatAllocation(
   currentStats: StatsType,
-  proposedStats: StatsType,
+  proposedStats: unknown,
   category: StatCategory,
   pendingPoints: number,
 ): boolean {
-  if (pendingPoints <= 0) {
+  if (
+    pendingPoints <= 0 ||
+    !proposedStats ||
+    typeof proposedStats !== "object" ||
+    Array.isArray(proposedStats)
+  ) {
     return false;
   }
 
   const categories = Object.keys(currentStats) as StatCategory[];
+  if (!categories.includes(category)) return false;
+  const proposed = proposedStats as Record<string, unknown>;
 
   return categories.every((key) => {
     const currentGroup = currentStats[key] as unknown as Record<string, number>;
-    const proposedGroup = proposedStats[key] as unknown as Record<
-      string,
-      number
-    >;
+    const group = proposed[key];
+    if (!group || typeof group !== "object" || Array.isArray(group)) {
+      return false;
+    }
+    const proposedGroup = group as Record<string, unknown>;
 
     if (key !== category) {
       /* Stats outside the allocated category must be left untouched. */
@@ -62,7 +70,17 @@ export function validateStatAllocation(
 
     let pointsSpent = 0;
     for (const statKey of Object.keys(currentGroup)) {
-      const delta = proposedGroup[statKey] - currentGroup[statKey];
+      const value = proposedGroup[statKey];
+      if (typeof value !== "number") return false;
+      if (
+        key === "core" &&
+        statKey !== "vitality" &&
+        statKey !== "initiative" &&
+        value !== currentGroup[statKey]
+      ) {
+        return false;
+      }
+      const delta = value - currentGroup[statKey];
       if (!Number.isInteger(delta) || delta < 0) {
         return false;
       }

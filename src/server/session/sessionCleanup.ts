@@ -28,6 +28,7 @@ export const cleanupStaleSessions = (meta: MetaType, io: Server) => {
 
     if (isStaleUnstarted || isStaleStarted) {
       io.to(gameId).emit("rejectPlayer", "This session has expired.");
+      io.in(gameId).socketsLeave(gameId);
       meta.games.delete(gameId);
     }
   }

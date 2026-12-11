@@ -104,8 +104,13 @@ export function takeReward(
 
 export function takeStats(
   connection: ConnectionType,
-  { newStats, category, gameId, characterId }: TakeStatsType,
+  payload: TakeStatsType,
 ) {
+  if (!payload || typeof payload !== "object") {
+    connection.socket.emit("error", { message: "Invalid stat allocation" });
+    return;
+  }
+  const { newStats, category, gameId, characterId } = payload;
   const game = connection.meta.games.get(gameId);
   if (game && game.characters) {
     const character = { ...game.characters[characterId] };
